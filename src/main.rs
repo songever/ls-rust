@@ -2,11 +2,17 @@ use chrono::{DateTime, Utc};
 use clap::Parser;
 use owo_colors::OwoColorize;
 use serde::{Deserialize, Serialize};
-use strum_macros::Display;
-use tabled::{settings::{object::{ Columns, Rows}, Color, Style}, Table, Tabled};
 use std::{
     fs,
     path::{Path, PathBuf},
+};
+use strum_macros::Display;
+use tabled::{
+    Table, Tabled,
+    settings::{
+        Color, Style,
+        object::{Columns, Rows},
+    },
 };
 
 #[derive(Parser, Debug)]
@@ -100,8 +106,9 @@ impl FileEntry {
             modified: if let Ok(time) = metadata.modified() {
                 let date: DateTime<Utc> = time.into();
                 format!("{}", date.format("%Y-%m-%d %H:%M:%S"))
-            } else { 
-                String::default() }, // Placeholder for modified time
+            } else {
+                String::default()
+            }, // Placeholder for modified time
         }
     }
 }
