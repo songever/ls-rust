@@ -1,2 +1,2 @@
 # ls-rust
-Replicate the CLI ls in rust
+Rewrite the a dummy CLI 'ls' in rust 
