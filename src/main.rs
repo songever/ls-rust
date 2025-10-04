@@ -1,5 +1,5 @@
-use std::path::PathBuf;
-
+use std::{fs, path::{Path, PathBuf}};
+use owo_colors::OwoColorize;
 use clap::Parser;
 
 #[derive(Parser, Debug)]
@@ -8,18 +8,27 @@ struct Cli {
     path: Option<PathBuf>,
 }
 
+
 fn main() {
     let cli = Cli::parse();
 
-    match cli.path {
-        Some(path) => {
-            match std::fs::read_to_string(&path) {
-                Ok(contents) => println!("{}", contents),
-                Err(e) => eprintln!("Error reading file {}: {}", path.display(), e),
-            }
+    let path = cli.path.unwrap_or(PathBuf::from("."));
+    
+    if let Ok(exists) = fs::exists(&path) {
+        if exists {
+            get_files(&path).iter().for_each(|file| println!("{}", file));
+        } else {
+            println!("{}: {:?}","The file or directory does not exist at".red(), path);
         }
-        None => {
-            eprintln!("No file path provided. Please provide a file path as an argument.");
-        }
+    } else {
+        println!("{}: {:?}", "Path does not exist".red(), path);
     }
+}
+
+fn get_files(path: &Path) -> Vec<String> {
+    fs::read_dir(path)
+       .unwrap()
+       .filter_map(|entry| entry.ok())
+       .map(|entry| entry.file_name().into_string().unwrap_or("unknown name".into()))
+       .collect()
 }
