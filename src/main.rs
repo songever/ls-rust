@@ -24,6 +24,8 @@ use tabled::{
 )]
 struct Cli {
     path: Option<PathBuf>,
+    #[arg(short, long, default_value_t = false, help = "Output in JSON format")]
+    json: bool,
 }
 
 #[derive(Debug, Display, Default, Serialize, Deserialize)]
@@ -52,14 +54,12 @@ fn main() {
     if let Ok(exists) = fs::exists(&path) {
         if exists {
             let get_files = get_files(&path);
-            let mut table = Table::new(get_files);
-            table.with(Style::rounded());
-            table.modify(Columns::first(), Color::FG_BRIGHT_CYAN);
-            table.modify(Columns::one(1), Color::FG_BRIGHT_YELLOW);
-            table.modify(Columns::one(2), Color::FG_BRIGHT_MAGENTA);
-            table.modify(Columns::one(3), Color::FG_BRIGHT_WHITE);
-            table.modify(Rows::first(), Color::FG_BRIGHT_GREEN);
-            println!("{}", table);
+            if cli.json {
+                let json_output = serde_json::to_string_pretty(&get_files).unwrap();
+                println!("{}", json_output);
+            } else {
+                print_table(&path);
+            }
         } else {
             println!(
                 "{}: {:?}",
@@ -70,6 +70,18 @@ fn main() {
     } else {
         println!("{}: {:?}", "Path does not exist".red(), path);
     }
+}
+
+fn print_table(path: &Path) {
+    let get_files = get_files(path);
+    let mut table = Table::new(get_files);
+    table.with(Style::rounded());
+    table.modify(Columns::first(), Color::FG_BRIGHT_CYAN);
+    table.modify(Columns::one(1), Color::FG_BRIGHT_YELLOW);
+    table.modify(Columns::one(2), Color::FG_BRIGHT_MAGENTA);
+    table.modify(Columns::one(3), Color::FG_BRIGHT_WHITE);
+    table.modify(Rows::first(), Color::FG_BRIGHT_GREEN);
+    println!("{}", table);
 }
 
 fn get_files(path: &Path) -> Vec<FileEntry> {
