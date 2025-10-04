@@ -6,3 +6,5 @@ edition = "2024"
 [dependencies]
 clap = { version = "4.5.48", features = ["derive"] }
 owo-colors = "4.2.3"
+strum = "0.27.2"
+strum_macros = "0.27.2"
