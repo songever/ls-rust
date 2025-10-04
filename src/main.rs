@@ -66,7 +66,7 @@ fn get_files(path: &Path) -> Vec<FileEntry> {
 impl From<&fs::DirEntry> for FileEntry {
     fn from(entry: &fs::DirEntry) -> Self {
         if let Ok(meta) = entry.metadata() {
-            return Self::from_metadata(entry, &meta)
+            Self::from_metadata(entry, &meta)
         } else {
             FileEntry::default()
         }
