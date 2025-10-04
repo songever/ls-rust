@@ -1,6 +1,8 @@
 use clap::Parser;
 use owo_colors::OwoColorize;
+use serde::{Deserialize, Serialize};
 use strum_macros::Display;
+use tabled::{settings::{object::{ Columns, Rows}, Color, Style}, Table, Tabled};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -17,17 +19,20 @@ struct Cli {
     path: Option<PathBuf>,
 }
 
-#[derive(Debug, Display, Default)]
+#[derive(Debug, Display, Default, Serialize, Deserialize)]
 enum EntryType {
     #[default]
     File,
     Directory,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Tabled, Serialize, Deserialize)]
 struct FileEntry {
+    #[tabled(rename = "Name")]
     name: String,
+    #[tabled(rename = "Type")]
     e_type: EntryType,
+    #[tabled(rename = "Size (bytes)")]
     len_bytes: u64,
     modified: String,
 }
@@ -39,9 +44,15 @@ fn main() {
 
     if let Ok(exists) = fs::exists(&path) {
         if exists {
-            get_files(&path)
-                .iter()
-                .for_each(|file| println!("{}", file.name));
+            let get_files = get_files(&path);
+            let mut table = Table::new(get_files);
+            table.with(Style::rounded());
+            table.modify(Columns::first(), Color::FG_BRIGHT_CYAN);
+            table.modify(Columns::one(1), Color::FG_BRIGHT_YELLOW);
+            table.modify(Columns::one(2), Color::FG_BRIGHT_MAGENTA);
+            table.modify(Columns::one(3), Color::FG_BRIGHT_WHITE);
+            table.modify(Rows::first(), Color::FG_BRIGHT_GREEN);
+            println!("{}", table);
         } else {
             println!(
                 "{}: {:?}",
