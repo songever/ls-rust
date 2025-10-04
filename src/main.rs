@@ -1,3 +1,4 @@
+use chrono::{DateTime, Utc};
 use clap::Parser;
 use owo_colors::OwoColorize;
 use serde::{Deserialize, Serialize};
@@ -96,7 +97,11 @@ impl FileEntry {
                 EntryType::File
             },
             len_bytes: metadata.len(),
-            modified: "".to_string(), // Placeholder for modified time
+            modified: if let Ok(time) = metadata.modified() {
+                let date: DateTime<Utc> = time.into();
+                format!("{}", date.format("%Y-%m-%d %H:%M:%S"))
+            } else { 
+                String::default() }, // Placeholder for modified time
         }
     }
 }
